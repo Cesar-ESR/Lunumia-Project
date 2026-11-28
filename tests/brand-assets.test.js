@@ -118,9 +118,11 @@ const identityStats = (image) => {
   return stats
 }
 
-const expectOfficialIdentity = (path, minimum = 20) => {
+const expectOfficialIdentity = (path, minimum = 20, requireDarkNavy = true) => {
   const stats = identityStats(readPngPixels(path))
-  expect(stats.dark, `${path}: dark navy`).toBeGreaterThan(minimum)
+  if (requireDarkNavy) {
+    expect(stats.dark, `${path}: dark navy`).toBeGreaterThan(minimum)
+  }
   expect(stats.cyan, `${path}: cyan`).toBeGreaterThan(0)
   expect(stats.blue, `${path}: electric blue`).toBeGreaterThan(0)
   expect(stats.violet, `${path}: violet`).toBeGreaterThan(0)
@@ -175,22 +177,22 @@ describe('Lunumia official multicolor brand assets', () => {
       'public/favicon-32x32.png',
       'public/icons/pwa-192x192.png',
       'public/icons/pwa-512x512.png',
+      'android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png',
     ]) {
       const image = readPngPixels(path)
       expect(image.channels, path).toBe(4)
       expect(image.pixel(0, 0)[3], path).toBe(0)
-      let hasOpaquePixel = false
+      let hasVisiblePixel = false
       for (let offset = 3; offset < image.pixels.length; offset += 4) {
-        hasOpaquePixel ||= image.pixels[offset] === 255
+        hasVisiblePixel ||= image.pixels[offset] > 0
       }
-      expect(hasOpaquePixel, path).toBe(true)
+      expect(hasVisiblePixel, path).toBe(true)
     }
 
     for (const path of [
       'public/icons/pwa-maskable-512x512.png',
       'public/apple-touch-icon.png',
       'landing/public/apple-touch-icon.png',
-      'android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png',
     ]) {
       const image = readPngPixels(path)
       expect(image.pixel(0, 0)[3] ?? 255, path).toBe(255)
@@ -214,9 +216,46 @@ describe('Lunumia official multicolor brand assets', () => {
     ['landing/public/apple-touch-icon.png', 100],
     ['public/icons/pwa-maskable-512x512.png', 100],
     ['android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png', 100],
-    ['android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png', 100],
-  ])('conserva navy, cyan, azul, violeta y magenta en %s', (path, minimum) => {
-    expectOfficialIdentity(path, minimum)
+    [
+      'android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png',
+      100,
+      false,
+    ],
+  ])(
+    'conserva identidad cromática en %s',
+    (path, minimum, requireDarkNavy = true) => {
+      expectOfficialIdentity(path, minimum, requireDarkNavy)
+    },
+  )
+
+  it('usa splash Android uniforme, centrado y sin la imagen antigua', () => {
+    const styles = read('android/app/src/main/res/values/styles.xml')
+    const capacitor = read('capacitor.config.ts')
+    const splash = readPngPixels(
+      'android/app/src/main/res/drawable/splash_centered.png',
+    )
+    expect(styles).toContain('name="windowSplashScreenBackground">#050816')
+    expect(styles).toContain(
+      'name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground',
+    )
+    expect(styles).toContain(
+      'name="postSplashScreenTheme">@style/AppTheme.NoActionBar',
+    )
+    expect(styles).not.toContain('@drawable/splash')
+    expect(capacitor).toContain("androidSplashResourceName: 'splash_centered'")
+    expect(capacitor).toContain("androidScaleType: 'CENTER_INSIDE'")
+    expect(splash.pixel(0, 0)).toEqual([5, 8, 22, 255])
+  })
+
+  it('mantiene el foreground adaptativo transparente en el lienzo', () => {
+    const image = readPngPixels(
+      'android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png',
+    )
+    expect(image.channels).toBe(4)
+    expect(image.pixel(0, 0)[3]).toBe(0)
+    expect(image.pixel(431, 0)[3]).toBe(0)
+    expect(image.pixel(0, 431)[3]).toBe(0)
+    expect(image.pixel(431, 431)[3]).toBe(0)
   })
 
   it('mantiene la composición maskable dentro de la zona central segura', () => {
@@ -331,7 +370,7 @@ describe('Lunumia official multicolor brand assets', () => {
     const capacitor = read('capacitor.config.ts')
     expect(adaptiveIcon).toContain('@color/ic_launcher_background')
     expect(adaptiveIcon).toContain('@mipmap/ic_launcher_foreground')
-    expect(background).toContain('#011B6E')
+    expect(background).toContain('#050816')
     expect(background).not.toContain('#1267D6')
     expect(strings).toContain('<string name="app_name">Lunumia</string>')
     expect(strings).toContain('com.gastoclaro.app')
