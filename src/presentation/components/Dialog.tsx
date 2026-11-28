@@ -153,12 +153,19 @@ export function Dialog({
     }
   }
 
+  const handleBackdropClick = (event: React.MouseEvent<HTMLDivElement>) => {
+    if (event.target === event.currentTarget && closeOnEscape && !pending) {
+      onClose()
+    }
+  }
+
   return createPortal(
     <div
       ref={backdropRef}
       className="ln-dialog-backdrop"
       data-native-back-target
       onKeyDown={handleKeyDown}
+      onClick={handleBackdropClick}
     >
       <section
         ref={dialogRef}
