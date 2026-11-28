@@ -2,6 +2,7 @@ import { useMemo, useState, type FormEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { createPeriodSchema } from '@application/contracts'
 import type { Period } from '@domain/entities'
+import { isDateOnly } from '@domain/value-objects'
 import { Button } from '../../components/Button'
 import { FormField } from '../../components/FormField'
 import { Notice } from '../../components/Notice'
@@ -158,7 +159,23 @@ export function InitialPeriodPage() {
                       onChange={(event) => {
                         const type = event.target
                           .value as PeriodProposal['type']
-                        setForm(resolvePeriodProposal(type))
+                        setForm((current) => {
+                          const selectedDate =
+                            dateOnlyToLocalDate(current.startDate) ?? new Date()
+                          if (type === 'biweekly') {
+                            const today = new Date()
+                            return resolvePeriodProposal(
+                              type,
+                              new Date(
+                                selectedDate.getFullYear(),
+                                selectedDate.getMonth(),
+                                today.getDate() > 15 ? 16 : 1,
+                                12,
+                              ),
+                            )
+                          }
+                          return resolvePeriodProposal(type, selectedDate)
+                        })
                         setExistingPeriod(null)
                         setNotice(null)
                       }}
@@ -176,9 +193,19 @@ export function InitialPeriodPage() {
                       id="setup-period-start"
                       type="date"
                       value={form.startDate}
-                      onChange={(event) =>
-                        setForm({ ...form, startDate: event.target.value })
-                      }
+                      onChange={(event) => {
+                        const startDate = event.target.value
+                        setForm((current) => {
+                          if (current.type !== 'monthly')
+                            return { ...current, startDate }
+                          if (!startDate)
+                            return { ...current, startDate: '', endDate: '' }
+                          const localDate = dateOnlyToLocalDate(startDate)
+                          return localDate
+                            ? resolvePeriodProposal('monthly', localDate)
+                            : { ...current, startDate, endDate: '' }
+                        })
+                      }}
                     />
                   </FormField>
                   <FormField
@@ -190,8 +217,12 @@ export function InitialPeriodPage() {
                       id="setup-period-end"
                       type="date"
                       value={form.endDate}
+                      readOnly={form.type === 'monthly'}
                       onChange={(event) =>
-                        setForm({ ...form, endDate: event.target.value })
+                        setForm((current) => ({
+                          ...current,
+                          endDate: event.target.value,
+                        }))
                       }
                     />
                   </FormField>
@@ -238,4 +269,12 @@ export function InitialPeriodPage() {
       {guardDialog}
     </>
   )
+}
+
+function dateOnlyToLocalDate(value: string): Date | null {
+  if (!isDateOnly(value)) return null
+  const [year, month, day] = value.split('-').map(Number)
+  if (year === undefined || month === undefined || day === undefined)
+    return null
+  return new Date(year, month - 1, day, 12)
 }

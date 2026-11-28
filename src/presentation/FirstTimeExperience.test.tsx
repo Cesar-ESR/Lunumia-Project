@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { AuthSession } from '@application/services/AuthClient'
 import type {
@@ -823,6 +823,50 @@ describe('primera experiencia derivada del estado real', () => {
       expect(start).toHaveValue('2026-08-01')
       expect(end).toHaveValue('2026-08-31')
       expect(screen.getByText('1–31 agosto de 2026')).toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('recalcula y confirma el mes mensual seleccionado sin desfase de zona horaria', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    vi.setSystemTime(new Date(2026, 10, 23, 12))
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    try {
+      const { services } = renderFirstTime('/configuracion-inicial/periodo')
+      await screen.findByRole('heading', {
+        name: 'Organicemos tus movimientos',
+      })
+      await user.click(screen.getByRole('button', { name: 'Cambiar periodo' }))
+
+      const start = screen.getByLabelText('Fecha inicial')
+      const end = screen.getByLabelText('Fecha final')
+      expect(start).toHaveValue('2026-11-01')
+      expect(end).toHaveValue('2026-11-30')
+
+      fireEvent.change(start, { target: { value: '2026-12-15' } })
+      expect(start).toHaveValue('2026-12-01')
+      expect(end).toHaveValue('2026-12-31')
+      expect(end).toHaveAttribute('readonly')
+
+      const created = createPeriodMock({
+        type: 'monthly',
+        startDate: '2026-12-01',
+        endDate: '2026-12-31',
+      })
+      vi.mocked(services.periods.createPeriod.execute).mockResolvedValue(
+        created,
+      )
+      await user.click(
+        screen.getByRole('button', { name: 'Usar este periodo' }),
+      )
+
+      expect(services.periods.createPeriod.execute).toHaveBeenCalledWith({
+        ownerId: services.ownerId,
+        type: 'monthly',
+        startDate: '2026-12-01',
+        endDate: '2026-12-31',
+      })
     } finally {
       vi.useRealTimers()
     }
