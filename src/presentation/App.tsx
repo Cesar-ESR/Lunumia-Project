@@ -21,6 +21,7 @@ import { AuthGuard } from './components/AuthGuard'
 import { AuthEntryGuard } from './components/AuthEntryGuard'
 import { FirstTimeSetupResolver } from './components/FirstTimeSetupResolver'
 import { GuestDataDecisionDialog } from './components/GuestDataDecisionDialog'
+import { CameraPermissionBootstrap } from './components/CameraPermissionBootstrap'
 import { ThemeSettingsBridge } from './components/ThemeSettingsBridge'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { RouteLoadingBoundary } from './components/RouteLoadingBoundary'
@@ -151,6 +152,7 @@ export function App({
       <ErrorBoundary>
         <BrowserRouter>
           <AuthProvider runtime={authServices} guestOwnerId={guestOwnerId}>
+            <CameraPermissionBootstrap />
             <GuestDataDecisionDialog />
             <Routes>
               <Route path="/" element={<Navigate to="/inicio" replace />} />

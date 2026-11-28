@@ -7,6 +7,15 @@ const config: CapacitorConfig = {
   server: {
     androidScheme: 'https',
   },
+  plugins: {
+    SplashScreen: {
+      backgroundColor: '#050816',
+      androidSplashResourceName: 'splash_centered',
+      androidScaleType: 'CENTER_INSIDE',
+      launchAutoHide: true,
+      launchFadeOutDuration: 200,
+    },
+  },
 }
 
 export default config

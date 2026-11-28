@@ -30,6 +30,7 @@
     "@capacitor/camera": "^8.2.1",
     "@capacitor/core": "^8.4.2",
     "@capacitor/network": "^8.0.1",
+    "@capacitor/splash-screen": "8.0.2",
     "@supabase/supabase-js": "^2.111.0",
     "dexie": "^4.4.4",
     "fast-check": "^4.9.0",
