@@ -86,6 +86,9 @@ describe('Lunumia Landing v1', () => {
     expect(headings[0]?.textContent?.trim()).toBe(
       'Entiende tu dinero con más claridad.',
     )
+    expect(
+      landingDocument.querySelector('.hero .eyebrow')?.textContent,
+    ).toContain('Sitio oficial de Lunumia')
     expect(landingDocument.querySelector('header nav')).not.toBeNull()
     expect(landingDocument.querySelector('main#contenido')).not.toBeNull()
     expect(
@@ -203,12 +206,17 @@ describe('Lunumia Landing v1', () => {
 
   it('incluye metadata SEO canónica para marketing', () => {
     expect(landingDocument.title).toBe(
-      'Lunumia — Entiende tu dinero con más claridad',
+      'Lunumia | App de finanzas personales y presupuestos',
     )
     expect(
       landingDocument.querySelector<HTMLMetaElement>('meta[name="description"]')
         ?.content,
-    ).toContain('organizar tus movimientos')
+    ).toContain('Sitio oficial de Lunumia')
+    expect(
+      landingDocument.querySelector<HTMLMetaElement>(
+        'meta[property="og:title"]',
+      )?.content,
+    ).toBe(landingDocument.title)
     expect(
       landingDocument.querySelector<HTMLLinkElement>('link[rel="canonical"]')
         ?.href,
