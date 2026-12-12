@@ -17,6 +17,11 @@ docs/Lunumia_2.0_Plan_Maestro.md
 !.env.example
 supabase/functions/.env
 supabase/functions/.env.*
+*.jks
+*.keystore
+*.p12
+*.pfx
+keystore.properties
 
 # Supabase local state
 supabase/.temp/

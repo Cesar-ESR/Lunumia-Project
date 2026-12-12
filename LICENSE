@@ -1,0 +1,179 @@
+Lunumia Proprietary Software License v1.0
+
+Trade name: Lunumia
+Rights holder: Cesar Emmanuel Santiago Rodríguez, a natural person in Mexico.
+Copyright © 2026 Cesar Emmanuel Santiago Rodríguez. All rights reserved.
+Effective date: December 11, 2026 (2026-12-11).
+Official website: https://lunumia.com/
+
+Lunumia is proprietary software with publicly visible source code and
+restricted permissions. The rights holder expressly adopts this license as of
+the effective date.
+
+1. Scope and reservation of rights
+
+This license applies to Lunumia's original source code and documentation, the
+protectable expression of its architecture, its original designs and graphics,
+and its own visual identity, to the extent the Lunumia rights holder owns or is
+authorized to license them (the Proprietary Materials). All rights in those
+materials are reserved except as expressly granted. Ideas, methods, and other
+unprotected subject matter remain outside this reservation.
+
+2. Permitted activities
+
+You may view the published source code, consult the documentation, study the
+implementation by inspection, and responsibly report bugs and vulnerabilities
+using the project's reporting channels. See SECURITY.md for vulnerability
+reports. Permission to report does not itself authorize access to systems or
+data. This license preserves activities permitted under GitHub's Terms of
+Service through GitHub's functionality, including viewing and forking a public
+repository there, as well as activities permitted by applicable law.
+
+3. Restricted activities
+
+Except as permitted under Section 2, separately authorized in writing by the
+relevant rights holder, or permitted by applicable law, you may not:
+
+- Commercially exploit, resell, or redistribute the Proprietary Materials.
+- Publish modified versions outside the permissions granted, distribute
+  derivative products based on the Proprietary Materials, or incorporate them
+  into other products.
+- Deploy public instances or execute the proprietary source code outside the
+  permissions granted.
+- Remove copyright or other intellectual property notices from the
+  Proprietary Materials or use Lunumia's visual identity without authorization.
+  See TRADEMARKS.md for the identity policy.
+
+4. Independent rights and terms
+
+Third-party code, fonts, and other separately licensed materials remain subject
+to their own licenses and notices. Those licenses govern the corresponding
+materials. Previously granted rights remain subject to their original terms.
+The Lunumia application Terms of Use govern use of the application separately.
+This license applies prospectively from its effective date and has no
+retroactive effect.
+
+5. Warranty and liability
+
+To the extent permitted by applicable law, the Proprietary Materials are
+provided as is, without express or implied warranties, including warranties of
+merchantability, fitness for a particular purpose, and non-infringement. To that
+same extent, the rights holder is not liable for indirect, incidental, special,
+or consequential damages arising from access to or use of those materials.
+Mandatory warranties, liability, and other non-waivable rights are preserved.
+
+6. Termination and severability
+
+To the extent permitted by applicable law, the rights holder may terminate the
+permissions granted by this license upon material breach, subject to any
+required notice or opportunity to cure. Independent permissions under Section 4
+continue under their own terms. If any provision is held unenforceable, the
+remaining provisions continue to apply to the extent permitted by law.
+
+7. Additional permissions
+
+To request additional permissions, use the legal contact published in the
+Lunumia Terms of Use at https://lunumia.com/terms/. Describe the materials and
+the proposed use. A request or absence of a response does not grant permission.
+
+8. Language and interpretation
+
+The Spanish text is the controlling version of this license. The English text
+is a translation. If the versions differ, the Spanish text prevails for
+interpretation and application, subject to mandatory provisions of applicable
+law.
+
+---
+
+Licencia de Software Propietario de Lunumia v1.0
+
+Nombre comercial: Lunumia
+Titular: Cesar Emmanuel Santiago Rodríguez, persona física en México.
+Derechos de autor © 2026 Cesar Emmanuel Santiago Rodríguez. Todos los derechos reservados.
+Fecha de entrada en vigor: 11 de diciembre de 2026 (2026-12-11).
+Sitio oficial: https://lunumia.com/
+
+Lunumia es software propietario de código fuente visible al público con
+permisos restringidos. El titular adopta expresamente esta licencia a partir
+de su fecha de entrada en vigor.
+
+1. Alcance y reserva de derechos
+
+Esta licencia se aplica al código fuente y a la documentación originales de
+Lunumia, a la expresión protegible de su arquitectura, a sus diseños y recursos
+gráficos originales y a su identidad visual propia, en la medida en que el
+titular de los derechos sobre Lunumia sea propietario de esos derechos o esté
+facultado para conceder licencias sobre ellos (los Materiales Propietarios).
+Se reservan todos los derechos sobre esos materiales salvo los concedidos
+expresamente. Las ideas, los métodos y otros elementos no protegidos quedan
+fuera de esta reserva.
+
+2. Actividades permitidas
+
+Puedes visualizar el código fuente publicado, consultar la documentación,
+estudiar la implementación mediante su inspección y reportar errores y
+vulnerabilidades de forma responsable por los canales del proyecto. Consulta
+SECURITY.md para los reportes de vulnerabilidades. El permiso para reportar no
+autoriza por sí mismo el acceso a sistemas o datos. Esta licencia respeta las
+actividades que permiten los Términos del Servicio de GitHub mediante las
+funciones de GitHub, incluida la consulta y la creación de forks de repositorios
+públicos en esa plataforma, así como las actividades permitidas por la
+legislación aplicable.
+
+3. Actividades restringidas
+
+Salvo permiso conforme al apartado 2, autorización expresa y por escrito del
+titular correspondiente o permiso conforme a la legislación aplicable, queda
+restringido:
+
+- Explotar comercialmente, revender o redistribuir los Materiales Propietarios.
+- Publicar versiones modificadas fuera de los permisos concedidos, distribuir
+  productos derivados de los Materiales Propietarios o incorporarlos en otros
+  productos.
+- Desplegar instancias públicas o ejecutar el código fuente propietario fuera de
+  los permisos concedidos.
+- Retirar avisos de derechos de autor u otros avisos de propiedad intelectual
+  de los Materiales Propietarios, o usar la identidad visual de Lunumia sin
+  autorización. Consulta TRADEMARKS.md para la política de identidad.
+
+4. Derechos y términos independientes
+
+El código, las fuentes y demás materiales de terceros o sujetos a licencias
+separadas conservan sus propias licencias y avisos. Esas licencias rigen los
+materiales correspondientes. Los derechos concedidos con anterioridad se
+mantienen sujetos a sus términos originales. Los Términos de Uso de la
+aplicación Lunumia regulan por separado el uso de la aplicación.
+Esta licencia se aplica a partir de su entrada en vigor, sin efectos
+retroactivos.
+
+5. Garantías y responsabilidad
+
+En la medida permitida por la legislación aplicable, los Materiales Propietarios
+se proporcionan tal como están, sin garantías expresas ni implícitas, incluidas
+las de comerciabilidad, idoneidad para un fin particular y no infracción. En
+esa misma medida, el titular no responde por daños indirectos, incidentales,
+especiales o consecuentes derivados del acceso a dichos materiales o de su uso.
+Se preservan las garantías y responsabilidades obligatorias y los demás derechos
+irrenunciables.
+
+6. Terminación y separabilidad
+
+En la medida permitida por la legislación aplicable, el titular podrá terminar
+los permisos concedidos por esta licencia por incumplimiento sustancial, sujeto
+a cualquier aviso u oportunidad de subsanación exigibles. Los permisos
+independientes del apartado 4 continúan conforme a sus propios términos. Si una
+disposición resulta inaplicable, las restantes continuarán aplicándose en la
+medida permitida por la ley.
+
+7. Permisos adicionales
+
+Para solicitar permisos adicionales, utiliza el contacto legal publicado en los
+Términos de Uso de Lunumia en https://lunumia.com/terms/. Describe los materiales
+y el uso propuesto. La solicitud o la ausencia de respuesta no concede permiso.
+
+8. Idioma e interpretación
+
+El texto en español es la versión prevalente de esta licencia. El texto en
+inglés es una traducción. En caso de discrepancia, prevalece la versión en
+español para su interpretación y aplicación, conforme a las disposiciones
+imperativas de la legislación aplicable.

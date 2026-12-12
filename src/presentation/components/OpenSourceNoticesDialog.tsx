@@ -194,9 +194,11 @@ export function OpenSourceNoticesDialog({
                           <div>
                             <div className="ln-license-name-row">
                               <h3 className="ln-license-name">{pkg.name}</h3>
-                              <span className="ln-license-version">
-                                v{pkg.version}
-                              </span>
+                              {pkg.version ? (
+                                <span className="ln-license-version">
+                                  v{pkg.version}
+                                </span>
+                              ) : null}
                               <span className="ln-license-badge">
                                 {pkg.license}
                               </span>

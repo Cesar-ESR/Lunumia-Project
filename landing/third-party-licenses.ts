@@ -65,7 +65,7 @@ function renderList(items: ThirdPartyLicense[]) {
           <div>
             <div class="landing-license-title-row">
               <h2 class="landing-license-title">${item.name}</h2>
-              <span class="landing-license-version">v${item.version}</span>
+              ${item.version ? `<span class="landing-license-version">v${item.version}</span>` : ''}
               <span class="landing-license-tag">${item.license}</span>
             </div>
             ${descInfo}

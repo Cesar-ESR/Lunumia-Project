@@ -6,10 +6,10 @@ import { fileURLToPath } from 'node:url'
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 const rootDir = path.resolve(__dirname, '..')
+const supplementalDir = path.join(__dirname, 'license-notices')
 
 interface PackageInfo {
   name: string
-  versions?: string[]
   paths?: string[]
   license?: string
   author?: unknown
@@ -25,6 +25,87 @@ export interface LicenseNotice {
   repository: string
   description: string
   licenseText: string
+}
+
+interface AndroidNotice {
+  name: string
+  version?: string
+  license: string
+  author?: string
+  repository: string
+  description?: string
+  components?: string[]
+  attribution?: string
+  files: string[]
+}
+
+function readText(file: string): string {
+  return fs.readFileSync(file, 'utf8').trim()
+}
+
+function androidNotices(): LicenseNotice[] {
+  const entries = JSON.parse(
+    readText(path.join(supplementalDir, 'android.json')),
+  ) as AndroidNotice[]
+
+  return entries.map((entry) => ({
+    name: entry.name,
+    version: entry.version ?? '',
+    license: entry.license,
+    author: entry.author ?? '',
+    repository: entry.repository,
+    description: entry.description ?? '',
+    licenseText: [
+      entry.components?.join('\n'),
+      entry.attribution,
+      ...entry.files.map((file) => readText(path.join(supplementalDir, file))),
+    ]
+      .filter(Boolean)
+      .join('\n\n'),
+  }))
+}
+
+function pdfWorkerNotices(packageDir: string): string[] {
+  // The browser and Capacitor ship pdf.worker.min.mjs with these wrappers
+  // and the Brotli decoder. The separate PDF.js fonts, CMaps and ICC files
+  // are not part of the current build.
+  const wasmNotices = [
+    'LICENSE_JBIG2',
+    'LICENSE_PDFJS_JBIG2',
+    'LICENSE_OPENJPEG',
+    'LICENSE_PDFJS_OPENJPEG',
+    'LICENSE_QCMS',
+    'LICENSE_PDFJS_QCMS',
+  ]
+  return [
+    'PDF.js — Copyright 2024 Mozilla Foundation',
+    'Brotli decoder\n\n' +
+      readText(path.join(supplementalDir, 'pdfjs-brotli-MIT.txt')),
+    ...wasmNotices.map(
+      (file) =>
+        'PDF.js wasm/' +
+        file +
+        '\n\n' +
+        readText(path.join(packageDir, 'wasm', file)),
+    ),
+  ]
+}
+
+function edgeNotices(notices: LicenseNotice[]): LicenseNotice[] {
+  const packages = JSON.parse(
+    readText(path.join(supplementalDir, 'edge.json')),
+  ) as string[]
+  const noticesByPackage = new Map(
+    notices.map((n) => [`${n.name}@${n.version}`, n]),
+  )
+
+  return packages.map((pkg) => {
+    const notice = noticesByPackage.get(pkg)
+    if (!notice || notice.licenseText.startsWith('Licensed under ')) {
+      throw new Error(`Missing full license text for Edge dependency ${pkg}`)
+    }
+    return notice
+  })
 }
 
 function cleanString(val: unknown): string {
@@ -84,93 +165,80 @@ export function generateLicenses(): LicenseNotice[] {
     for (const pkg of packages) {
       if (!pkg.name || pkg.name === rootPkgName) continue
 
-      const version =
-        pkg.versions && pkg.versions.length > 0 ? pkg.versions[0]! : 'unknown'
-      const dedupeKey = `${pkg.name}@${version}`
-
-      let author = cleanString(pkg.author)
-      let repository = cleanRepo(pkg.homepage)
-      let description = cleanString(pkg.description)
-      let licenseText = ''
-
-      if (pkg.paths && pkg.paths[0]) {
-        const pkgDir = pkg.paths[0]
+      for (const pkgDir of pkg.paths ?? []) {
         try {
-          const innerPkgJsonPath = path.join(pkgDir, 'package.json')
-          if (fs.existsSync(innerPkgJsonPath)) {
-            const innerPkg = JSON.parse(
-              fs.readFileSync(innerPkgJsonPath, 'utf8'),
-            ) as Record<string, unknown>
-            if (!author && innerPkg.author) {
-              author = cleanString(innerPkg.author)
-            }
-            if (innerPkg.repository) {
-              repository = cleanRepo(innerPkg.repository)
-            }
-            if (!description && innerPkg.description) {
-              description = cleanString(innerPkg.description)
-            }
-          }
+          const manifest = JSON.parse(
+            fs.readFileSync(path.join(pkgDir, 'package.json'), 'utf8'),
+          ) as Record<string, unknown>
+          const name = cleanString(manifest.name)
+          const version = cleanString(manifest.version)
+          const dedupeKey = `${name}@${version}`
+          if (noticesMap.has(dedupeKey)) continue
 
-          if (fs.existsSync(pkgDir)) {
-            const files = fs.readdirSync(pkgDir)
-            const licFile = files.find((f) =>
-              /^(licen[sc]e|copying|notice)(\.|$)/i.test(f),
+          const licenseTexts = fs
+            .readdirSync(pkgDir, { withFileTypes: true })
+            .filter(
+              (file) =>
+                file.isFile() &&
+                /^(?:licen[sc]e|copying|notice|copyright(?:notice)?)(?:[._-]|$)/i.test(
+                  file.name,
+                ),
             )
-            if (licFile) {
-              licenseText = fs
-                .readFileSync(path.join(pkgDir, licFile), 'utf8')
-                .trim()
-            }
+            .map((file) => file.name)
+            .sort()
+            .map((file) => readText(path.join(pkgDir, file)))
+            .filter(Boolean)
+          let license =
+            cleanString(manifest.license) || pkg.license || licenseType
+          if (name === 'pdfjs-dist') {
+            licenseTexts.push(...pdfWorkerNotices(pkgDir))
+            license = `${license} AND BSD-2-Clause AND BSD-3-Clause AND MIT`
           }
+
+          noticesMap.set(dedupeKey, {
+            name,
+            version,
+            license,
+            author: cleanString(manifest.author) || cleanString(pkg.author),
+            repository:
+              cleanRepo(manifest.repository) || cleanRepo(pkg.homepage),
+            description:
+              cleanString(manifest.description) || cleanString(pkg.description),
+            licenseText: licenseTexts.join('\n\n'),
+          })
         } catch (err) {
-          console.warn(`Warning reading metadata for ${pkg.name}:`, err)
+          throw new Error(`Cannot read notices for ${pkg.name}`, { cause: err })
         }
       }
-
-      // If licenseText is still missing, search in parent packages or provide fallback notice
-      if (!licenseText) {
-        // Many scoped platform binary packages (like @napi-rs/canvas-win32-x64-msvc)
-        // inherit license from the main package (@napi-rs/canvas)
-        const parentPkgName = pkg.name.replace(
-          /-[a-z0-9]+-[a-z0-9]+-[a-z0-9]+$/,
-          '',
-        )
-        if (parentPkgName !== pkg.name) {
-          const parentEntry = Array.from(noticesMap.values()).find(
-            (n) => n.name === parentPkgName,
-          )
-          if (parentEntry?.licenseText) {
-            licenseText = parentEntry.licenseText
-          }
-        }
-      }
-
-      if (!licenseText) {
-        licenseText = `Licensed under the ${pkg.license || licenseType} license.`
-      }
-
-      noticesMap.set(dedupeKey, {
-        name: pkg.name,
-        version,
-        license: pkg.license || licenseType,
-        author,
-        repository,
-        description,
-        licenseText,
-      })
     }
   }
 
-  const result = Array.from(noticesMap.values()).sort((a, b) =>
-    a.name.localeCompare(b.name),
-  )
+  for (const notice of noticesMap.values()) {
+    if (notice.licenseText) continue
+    // Canvas publishes the same upstream MIT license for its platform packages.
+    const canvas = noticesMap.get(`@napi-rs/canvas@${notice.version}`)
+    if (
+      notice.name.startsWith('@napi-rs/canvas-') &&
+      notice.license === 'MIT' &&
+      canvas?.license === notice.license &&
+      canvas.licenseText
+    ) {
+      notice.licenseText = canvas.licenseText
+    } else {
+      console.warn(`Missing license text for ${notice.name}@${notice.version}`)
+      notice.licenseText = `Licensed under the ${notice.license} license.`
+    }
+  }
 
-  return result
+  return [...noticesMap.values(), ...androidNotices()].sort(
+    (a, b) =>
+      a.name.localeCompare(b.name) || a.version.localeCompare(b.version),
+  )
 }
 
 function run() {
   const notices = generateLicenses()
+  const edge = edgeNotices(notices)
   const content = JSON.stringify(notices, null, 2) + '\n'
 
   const appPublicPath = path.join(rootDir, 'public', 'licenses.json')
@@ -180,18 +248,26 @@ function run() {
     'public',
     'licenses.json',
   )
+  const edgeNoticePath = path.join(
+    rootDir,
+    'supabase',
+    'functions',
+    'third-party-licenses.json',
+  )
 
   fs.mkdirSync(path.dirname(appPublicPath), { recursive: true })
   fs.mkdirSync(path.dirname(landingPublicPath), { recursive: true })
 
   fs.writeFileSync(appPublicPath, content, 'utf8')
   fs.writeFileSync(landingPublicPath, content, 'utf8')
+  fs.writeFileSync(edgeNoticePath, JSON.stringify(edge, null, 2) + '\n', 'utf8')
 
   console.log(
     `Successfully generated licenses.json with ${notices.length} packages:`,
   )
   console.log(` - ${appPublicPath}`)
   console.log(` - ${landingPublicPath}`)
+  console.log(` - ${edgeNoticePath} (${edge.length} packages)`)
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

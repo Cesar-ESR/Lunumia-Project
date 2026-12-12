@@ -582,6 +582,26 @@ privacidad ni constituye una afirmación legal sobre tratamiento de datos.
 `tasks.md`. El nombre del directorio es histórico; la marca pública actual es
 Lunumia y la carpeta no debe renombrarse sin un plan de compatibilidad.
 
+## Licencia y propiedad intelectual
+
+Lunumia es software propietario de código fuente visible con permisos
+restringidos. Cesar Emmanuel Santiago Rodríguez, persona física en México,
+adoptó la [Licencia de Software Propietario de Lunumia v1.0](LICENSE) con
+vigencia desde el 11 de diciembre de 2026. La versión en español prevalece
+para su interpretación. Los derechos ya concedidos conservan sus términos
+originales.
+
+© 2026 Cesar Emmanuel Santiago Rodríguez. Todos los derechos reservados sobre
+los materiales propios de Lunumia. Consulta la [política de uso de la
+identidad](TRADEMARKS.md) y el [canal de reporte de vulnerabilidades](SECURITY.md).
+
+Las dependencias externas conservan sus licencias originales. Los [avisos y
+licencias de terceros](https://lunumia.com/third-party-licenses/) corresponden a
+esas dependencias. Los [Términos y Condiciones de
+Uso](https://lunumia.com/terms/) regulan el uso de la aplicación y son
+independientes de la licencia del código fuente. Consulta también el
+[Aviso de Privacidad](https://lunumia.com/privacy/).
+
 ## Aviso
 
 Lunumia es una herramienta de organización financiera personal. No proporciona
