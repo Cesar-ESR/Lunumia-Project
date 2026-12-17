@@ -213,6 +213,7 @@ describe('Categorías U9', () => {
         id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
         name: 'Sin categoría',
         normalizedName: 'sin categoria',
+        icon: 'inbox',
         isSystem: true,
       }),
     ])
@@ -226,6 +227,11 @@ describe('Categorías U9', () => {
     const protectedCategory = await screen.findByLabelText(
       'Categoría Sin categoría',
     )
+    expect(
+      within(protectedCategory).getByRole('heading', {
+        name: 'Sin categoría',
+      }),
+    ).toBeInTheDocument()
     expect(within(protectedCategory).getByText('Protegida')).toBeInTheDocument()
     expect(
       within(protectedCategory).getByText(/Lunumia protege esta categoría/),

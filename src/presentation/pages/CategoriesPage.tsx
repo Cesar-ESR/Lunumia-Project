@@ -226,7 +226,9 @@ export function CategoriesPage() {
                     />
                     <div>
                       <h3>
-                        {category.icon ? `${category.icon} ` : ''}
+                        {!category.isSystem && category.icon
+                          ? `${category.icon} `
+                          : ''}
                         {category.name}
                       </h3>
                       <p>
